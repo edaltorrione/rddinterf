@@ -13,8 +13,26 @@ The package has two main functions:
 
 ## Installation
 
-The package requires R 4.1.0 or later. To install a downloaded source release,
-run the following from the directory containing the archive:
+The package requires R 4.1.0 or later. Install it directly from GitHub:
+
+```r
+install.packages("remotes") # Needed only once.
+remotes::install_github("edaltorrione/rddinterf")
+```
+
+To include the introductory vignette, use:
+
+```r
+install.packages(c("knitr", "rmarkdown"))
+remotes::install_github("edaltorrione/rddinterf", build_vignettes = TRUE)
+```
+
+Building the vignette also requires Pandoc, which is included with RStudio.
+
+Alternatively, download `rddinterf_0.1.0.tar.gz` from the
+[release page](https://github.com/edaltorrione/rddinterf/releases/tag/v0.1.0).
+This source archive includes the built vignette. Run the following from the
+directory containing the archive:
 
 ```r
 install.packages("rddinterf_0.1.0.tar.gz", repos = NULL, type = "source")
