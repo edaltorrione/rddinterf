@@ -1,0 +1,8 @@
+^rddinterf\.Rproj$
+^\.Rproj\.user$
+^\.gitignore$
+^\.Rhistory$
+^LICENSE\.md$
+^cran-comments\.md$
+^tests/\.Rhistory$
+^cran-checks$
