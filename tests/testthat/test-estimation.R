@@ -129,3 +129,47 @@ test_that("pooled contrasts warn when boundary codimension varies", {
     ))
   )
 })
+
+test_that("robust variance equals the quadratic form of the estimator weights", {
+  # unequal spacing on the two sides, so the bias constants differ by side
+  X <- c(seq(-1, -0.05, by = 0.05), seq(0.04, 0.99, length.out = 25))
+  n <- length(X)
+  Y <- 1 + 1.5 * (X >= 0) + 0.7 * X - 0.4 * X^2 + sin(seq_len(n)) / 5
+  GG <- diag(n)
+  # dependency links within each side and across the cutoff
+  links <- rbind(c(3, 9), c(25, 31), c(5, 36), c(12, 22), c(18, 27))
+  GG[links] <- 1
+  GG[links[, 2:1]] <- 1
+  h <- 0.8
+  b <- 1
+  p <- 1
+  q <- 2
+
+  fit <- rddinterf:::estimate_bc(h, b, X, Y, GG, p = p, q = q)
+
+  # tau_bc is linear in Y: build its weights from the weighted LS fits
+  Z <- X >= 0
+  tri <- function(u) pmax(0, 1 - abs(u))
+  ls_weights <- function(side, bw, order, coef) {
+    w <- side * tri(X / bw)
+    R <- outer(X, 0:order, `^`)
+    solve(crossprod(R, R * w), t(R * w))[coef, ]
+  }
+  bias_constant <- function(side) {
+    w <- side * tri(X / h)
+    R <- outer(X / h, 0:p, `^`)
+    h^(p + 1) * solve(crossprod(R, R * w), crossprod(R, w * (X / h)^(p + 1)))[1]
+  }
+  w_right <- ls_weights(Z, h, p, 1) -
+    bias_constant(Z) * ls_weights(Z, b, q, p + 2)
+  w_left <- ls_weights(!Z, h, p, 1) -
+    bias_constant(!Z) * ls_weights(!Z, b, q, p + 2)
+  w_tau <- w_right - w_left
+  expect_equal(sum(w_tau * Y), fit$est, tolerance = 1e-10)
+
+  # the network-robust variance plugs in the q-order residuals of each side
+  XXq <- outer(X, 0:q, `^`)
+  e <- ifelse(Z, Y - XXq %*% fit$beta_plus_q, Y - XXq %*% fit$beta_minus_q)
+  V_quad <- drop(crossprod(w_tau, (tcrossprod(e) * GG) %*% w_tau))
+  expect_equal(as.numeric(fit$var), V_quad, tolerance = 1e-10)
+})

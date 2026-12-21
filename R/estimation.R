@@ -699,8 +699,8 @@ estimate_bc <- function(h, b, X, Y, GG, subset = NULL, p = 1, q = p + 1) {
 
   C_bc <- V_h_l_r[1, 1] +
     h^(2 * (p + 1)) * V_b_l_r[idx_bias, idx_bias] * B_r[1, 1] * B_l[1, 1] -
-    h^(p + 1) * C_p_q_l_r[1, idx_bias] * B_r[1, 1] -
-    h^(p + 1) * C_p_q_l_r2[idx_bias, 1] * B_l[1, 1]
+    h^(p + 1) * C_p_q_l_r[1, idx_bias] * B_l[1, 1] -
+    h^(p + 1) * C_p_q_l_r2[idx_bias, 1] * B_r[1, 1]
 
   V_bc <- V_r_bc + V_l_bc - 2 * C_bc
 
